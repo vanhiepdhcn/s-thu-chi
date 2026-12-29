@@ -18,6 +18,7 @@ main{max-width:32rem;margin:auto;padding:1rem}
 h1{font-size:1.3rem;margin:0 0 .8rem}h2{font-size:1.05rem;margin:0 0 .5rem}
 input,select,button{font:inherit;min-height:2.8rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.4rem .6rem;min-width:0}
 .row{display:flex;gap:.4rem;margin-bottom:.7rem}.row>*{flex:1}
+.date{flex-wrap:wrap}.date>*{flex:1 1 7.5rem}
 button.on{background:var(--acc);color:var(--on);font-weight:700}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:0 0 1rem;overflow-wrap:anywhere}
 .box input,.box select{background:var(--bg)}
@@ -37,8 +38,8 @@ li>div{flex:1}small{display:block;color:var(--mut)}
 <div class="row"><input id="amt" inputmode="numeric" placeholder="Số tiền (đồng)" aria-label="Số tiền"></div>
 <div class="row"><select id="cat" aria-label="Danh mục"></select></div>
 <div class="row"><select id="wal" aria-label="Ví"></select></div>
-<div class="row"><select id="dd" aria-label="Ngày"></select><select id="mm" aria-label="Tháng"></select><select id="yy" aria-label="Năm"></select></div>
-<div class="row"><button class="on" id="add">Lưu khoản này</button></div>
+<div class="row date"><select id="dd" aria-label="Ngày"></select><select id="mm" aria-label="Tháng"></select><select id="yy" aria-label="Năm"></select></div>
+<div class="row"><button class="on" id="add">Lưu</button></div>
 <div id="msg" role="status"></div>
 </div>
 <div class="box"><h2>Số dư các ví</h2><ul id="bal"></ul></div>
@@ -57,7 +58,10 @@ const save=()=>{try{localStorage.setItem('chi',JSON.stringify(items));localStora
 let wallets=load('vi',[{n:'Tiền mặt',s:0},{n:'Ngân hàng',s:0}]);
 const walOf=x=>x.w||'Tiền mặt',balance=w=>items.filter(x=>walOf(x)===w.n).reduce((s,x)=>s+(x.t==='thu'?x.a:-x.a),w.s);
 function walletBox(){const box=el('div',null,'box'),ul=el('ul'),row=el('div',null,'row'),inp=el('input'),start=el('input'),add=el('button','Tạo ví','on');
-wallets.forEach(w=>{const li=el('li'),d=el('div',w.n);d.append(el('small','Số dư: '+money(balance(w))));li.append(d);if(wallets.length>1&&!items.some(x=>walOf(x)===w.n))li.append(delBtn(()=>{wallets=wallets.filter(y=>y!==w);save();draw()}));ul.append(li)});
+wallets.forEach(w=>{const li=el('li'),d=el('div',w.n);d.append(el('small','Số dư: '+money(balance(w))));d.append(el('small','Ban đầu: '+money(w.s)));const fix=el('button','Sửa');
+fix.onclick=()=>{const f=el('input'),ok=el('button','Cập nhật','on');f.inputMode='numeric';f.value=w.s.toLocaleString('vi-VN');f.setAttribute('aria-label','Số dư ban đầu của '+w.n);f.style.cssText='flex:1;width:0';
+ok.onclick=()=>{w.s=+f.value.replace(/\D/g,'');save();draw()};li.replaceChildren(el('b',w.n),f,ok);f.focus()};
+li.append(d,fix);if(wallets.length>1&&!items.some(x=>walOf(x)===w.n))li.append(delBtn(()=>{wallets=wallets.filter(y=>y!==w);save();draw()}));ul.append(li)});
 inp.placeholder='Tên ví mới';inp.setAttribute('aria-label','Tên ví mới');start.placeholder='Số dư ban đầu';start.setAttribute('aria-label','Số dư ban đầu');start.inputMode='numeric';
 add.onclick=()=>{const n=inp.value.trim();if(n&&!wallets.some(w=>w.n===n)){wallets.push({n,s:+start.value.replace(/\D/g,'')});save();draw()}};
 row.append(inp,start,add);row.style.marginTop='.7rem';box.append(el('h2','Ví của tôi'),ul,row,el('small','Chỉ xóa được ví chưa có giao dịch.'));return box}
